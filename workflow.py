@@ -40,28 +40,27 @@ class StudyPackWorkflow:
         self.workflow_log.append(message)
 
     def _call_agent(
-    self,
-    agent_name,
-    system_prompt,
-    context,
-    temperature=0.3,
-    max_tokens=1800,
-):
+        self,
+        agent_name,
+        system_prompt,
+        context,
+        temperature=0.3,
+        max_tokens=1800,
+    ):
         """Call Groq with bounded retries and validate non-empty output."""
         last_error = None
 
         for attempt in range(self.max_retries + 1):
             try:
-             response = self.client.chat.completions.create(
-    model=self.model,
-    temperature=temperature,
-    max_tokens=max_tokens,
-    messages=[
-        {"role": "system", "content": system_prompt},
-        {"role": "user", "content": context},
-    ],
- )
-
+                response = self.client.chat.completions.create(
+                    model=self.model,
+                    temperature=temperature,
+                    max_tokens=max_tokens,
+                    messages=[
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": context},
+                    ],
+                )
 
                 output = response.choices[0].message.content
                 if not output or not output.strip():
@@ -85,19 +84,20 @@ class StudyPackWorkflow:
         )
 
     def _compact_text(self, text, max_chars=4000):
-    """Limit context size before sending it to Groq."""
-    if not text:
-        return "Not available."
+        """Limit context size before sending it to Groq."""
+        if not text:
+            return "Not available."
 
-    text = text.strip()
+        text = text.strip()
 
-    if len(text) > max_chars:
-        return (
-            text[:max_chars]
-            + "\n\n[Context shortened to fit the model token budget.]"
-        )
+        if len(text) > max_chars:
+            return (
+                text[:max_chars]
+                + "\n\n[Context shortened to fit the model token budget.]"
+            )
 
-    return text
+        return text
+
     def planning_agent(self, topic, learner_profile, source_material):
         prompt = """
 You are the Planning Agent in a personalized educational AI workflow.
@@ -242,7 +242,7 @@ State whether refinement is needed.
 Do not claim external fact-checking. Flag claims that cannot be verified
 from the supplied material.
 """
-        context = context = f"""
+        context = f"""
 TOPIC:
 {topic}
 
@@ -270,13 +270,17 @@ Return a concise review with:
 3. Most important problems.
 4. Specific corrections required.
 5. Assessment validation.
-"""
 
 Audit the materials and give actionable feedback.
 """
-        return self._call_agent( "Review Agent", prompt, context,
-    temperature=0.2,
-    max_tokens=900,)
+        return self._call_agent(
+            "Review Agent",
+            prompt,
+            context,
+            temperature=0.2,
+            max_tokens=900,
+        )
+
     def refinement_agent(
         self,
         topic,
@@ -312,7 +316,6 @@ Structure:
 Make the result self-contained and suitable for student revision.
 """
         context = f"""
-context = f"""
 TOPIC:
 {topic}
 
@@ -339,14 +342,16 @@ PREVIOUS FINAL DRAFT:
 
 Apply the review feedback and generate the complete
 final personalized study pack.
-"""
 
 Apply the feedback and create the complete final study pack.
 """
-        return self._call_agent("Refinement Agent", prompt, context,
-    temperature=0.25,
-    max_tokens=3000,
-))
+        return self._call_agent(
+            "Refinement Agent",
+            prompt,
+            context,
+            temperature=0.25,
+            max_tokens=3000,
+        )
 
     @staticmethod
     def _extract_score(review: str) -> Optional[int]:
@@ -442,9 +447,6 @@ Apply the feedback and create the complete final study pack.
                     previous_final=final_pack,
                 )
 
-                # A high score ends the loop. If the score cannot be parsed,
-                # run the configured bounded number of cycles rather than
-                # assuming the pack has passed review.
                 if score is not None and score >= 8:
                     self._log(
                         f"Review score {score}/10 reached the acceptance threshold."
@@ -482,3 +484,4 @@ Apply the feedback and create the complete final study pack.
             raise WorkflowError(
                 f"Unexpected workflow error: {type(exc).__name__}: {exc}"
             ) from exc
+
