@@ -51,14 +51,15 @@ class StudyPackWorkflow:
 
         for attempt in range(self.max_retries + 1):
             try:
-                response = self.client.chat.completions.create(
-                    model=self.model,
-                    temperature=temperature,
-                    messages=[
-                        {"role": "system", "content": system_prompt},
-                        {"role": "user", "content": context},
-                    ],
-                )
+              response = self.client.chat.completions.create(
+    model=self.model,
+    temperature=temperature,
+    max_tokens=max_tokens,
+    messages=[
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": context},
+    ],
+)
 
                 output = response.choices[0].message.content
                 if not output or not output.strip():
@@ -81,6 +82,20 @@ class StudyPackWorkflow:
             f"Last error: {last_error}"
         )
 
+    def _compact_text(self, text, max_chars=4000):
+    """Limit context size before sending it to Groq."""
+    if not text:
+        return "Not available."
+
+    text = text.strip()
+
+    if len(text) > max_chars:
+        return (
+            text[:max_chars]
+            + "\n\n[Context shortened to fit the model token budget.]"
+        )
+
+    return text
     def planning_agent(self, topic, learner_profile, source_material):
         prompt = """
 You are the Planning Agent in a personalized educational AI workflow.
@@ -225,7 +240,7 @@ State whether refinement is needed.
 Do not claim external fact-checking. Flag claims that cannot be verified
 from the supplied material.
 """
-        context = f"""
+        context = context = f"""
 TOPIC:
 {topic}
 
@@ -233,16 +248,27 @@ LEARNER PROFILE:
 {learner_profile}
 
 SOURCE MATERIAL:
-{source_material or "No source material supplied."}
+{self._compact_text(source_material, 2000)}
 
 PLANNING OUTPUT:
-{plan}
+{self._compact_text(plan, 2500)}
 
 CONTENT:
-{content}
+{self._compact_text(content, 5000)}
 
 ASSESSMENT:
-{assessment}
+{self._compact_text(assessment, 5000)}
+
+Review the materials for quality, missing objectives,
+unclear explanations, and assessment consistency.
+
+Return a concise review with:
+1. Quality score out of 10.
+2. Main strengths.
+3. Most important problems.
+4. Specific corrections required.
+5. Assessment validation.
+"""
 
 Audit the materials and give actionable feedback.
 """
@@ -283,6 +309,7 @@ Structure:
 Make the result self-contained and suitable for student revision.
 """
         context = f"""
+context = f"""
 TOPIC:
 {topic}
 
@@ -290,22 +317,26 @@ LEARNER PROFILE:
 {learner_profile}
 
 SOURCE MATERIAL:
-{source_material or "No source material supplied."}
+{self._compact_text(source_material, 2000)}
 
-PLANNING OUTPUT:
-{plan}
+STUDY PLAN:
+{self._compact_text(plan, 2500)}
 
-CONTENT OUTPUT:
-{content}
+CONTENT:
+{self._compact_text(content, 5000)}
 
-ASSESSMENT OUTPUT:
-{assessment}
+ASSESSMENT:
+{self._compact_text(assessment, 5000)}
 
 REVIEW FEEDBACK:
-{review}
+{self._compact_text(review, 2500)}
 
-PREVIOUS FINAL DRAFT (if this is a later refinement cycle):
-{previous_final or "No previous draft."}
+PREVIOUS FINAL DRAFT:
+{self._compact_text(previous_final, 5000)}
+
+Apply the review feedback and generate the complete
+final personalized study pack.
+"""
 
 Apply the feedback and create the complete final study pack.
 """
