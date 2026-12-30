@@ -52,7 +52,7 @@ class StudyPackWorkflow:
 
         for attempt in range(self.max_retries + 1):
             try:
-              response = self.client.chat.completions.create(
+             response = self.client.chat.completions.create(
     model=self.model,
     temperature=temperature,
     max_tokens=max_tokens,
@@ -67,6 +67,7 @@ return self._call_agent(
     temperature=0.2,
     max_tokens=900,
 )
+
 # Refinement Agent
 return self._call_agent(
     "Refinement Agent", prompt, context,
