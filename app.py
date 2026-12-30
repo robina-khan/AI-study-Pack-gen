@@ -22,7 +22,7 @@ with st.sidebar:
     )
     model = st.text_input(
         "Groq model",
-        value="llama-3.3-70b-versatile",
+        value="openai/gpt-oss-20b",
         help="Choose a model currently available to your Groq account.",
     )
     flashcard_count = st.slider("Number of flashcards", 5, 30, 10)
