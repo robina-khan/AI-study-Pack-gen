@@ -2,7 +2,7 @@ import streamlit as st
 from workflow import StudyPackWorkflow, WorkflowError
 
 st.set_page_config(
-    page_title="AI Study Pack Generator",
+    page_title="AI Study Pack Gen",
     page_icon="📚",
     layout="wide",
 )
