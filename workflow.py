@@ -60,6 +60,18 @@ class StudyPackWorkflow:
         {"role": "user", "content": context},
     ],
 )
+                # Review Agent
+return self._call_agent(
+    "Review Agent", prompt, context,
+    temperature=0.2,
+    max_tokens=900,
+)
+# Refinement Agent
+return self._call_agent(
+    "Refinement Agent", prompt, context,
+    temperature=0.25,
+    max_tokens=3000,
+)
 
                 output = response.choices[0].message.content
                 if not output or not output.strip():
