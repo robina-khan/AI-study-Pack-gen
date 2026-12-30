@@ -40,12 +40,13 @@ class StudyPackWorkflow:
         self.workflow_log.append(message)
 
     def _call_agent(
-        self,
-        agent_name: str,
-        system_prompt: str,
-        context: str,
-        temperature: float = 0.3,
-    ) -> str:
+    self,
+    agent_name,
+    system_prompt,
+    context,
+    temperature=0.3,
+    max_tokens=1800,
+):
         """Call Groq with bounded retries and validate non-empty output."""
         last_error = None
 
