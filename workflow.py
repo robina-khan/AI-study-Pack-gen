@@ -23,7 +23,7 @@ class StudyPackWorkflow:
     def __init__(
         self,
         api_key: str,
-        model: str = "llama-3.3-70b-versatile",
+        model: str = "openai/gpt-oss-20b",
         max_review_cycles: int = 2,
         max_retries: int = 2,
     ):
