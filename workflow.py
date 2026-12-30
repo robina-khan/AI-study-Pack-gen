@@ -60,20 +60,8 @@ class StudyPackWorkflow:
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": context},
     ],
-)
-                # Review Agent
-return self._call_agent(
-    "Review Agent", prompt, context,
-    temperature=0.2,
-    max_tokens=900,
-)
+ )
 
-# Refinement Agent
-return self._call_agent(
-    "Refinement Agent", prompt, context,
-    temperature=0.25,
-    max_tokens=3000,
-)
 
                 output = response.choices[0].message.content
                 if not output or not output.strip():
@@ -286,8 +274,9 @@ Return a concise review with:
 
 Audit the materials and give actionable feedback.
 """
-        return self._call_agent("Review Agent", prompt, context, 0.2)
-
+        return self._call_agent( "Review Agent", prompt, context,
+    temperature=0.2,
+    max_tokens=900,)
     def refinement_agent(
         self,
         topic,
@@ -354,7 +343,10 @@ final personalized study pack.
 
 Apply the feedback and create the complete final study pack.
 """
-        return self._call_agent("Refinement Agent", prompt, context, 0.25)
+        return self._call_agent("Refinement Agent", prompt, context,
+    temperature=0.25,
+    max_tokens=3000,
+))
 
     @staticmethod
     def _extract_score(review: str) -> Optional[int]:
