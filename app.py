@@ -1,5 +1,5 @@
 import streamlit as st
-from workflow import StudyPackWorkflow,
+from workflow import StudyPackWorkflow, WorkflowError
 
 st.set_page_config(
     page_title="AI Study Pack Gen",
